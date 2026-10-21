@@ -318,3 +318,108 @@ async function testProtectedRoute() {
         alert("ERR: CONNECTION_TO_SERVER_FAILED");
     }
 }
+// ==========================================
+// --- MOD_04: S-DES (Лабораторна робота) ---
+// ==========================================
+
+// Допоміжні функції для роботи з бітами
+const permute = (bits, p) => p.map(i => bits[i - 1]).join('');
+const ls = (bits, n) => bits.slice(n) + bits.slice(0, n);
+const xor = (a, b) => a.split('').map((bit, i) => bit === b[i] ? '0' : '1').join('');
+
+// Матриці та перестановки за методичкою
+const P10 = [3, 5, 2, 7, 4, 10, 1, 9, 8, 6];
+const P8 = [6, 3, 7, 4, 8, 5, 10, 9];
+const IP = [2, 6, 3, 1, 4, 8, 5, 7];
+const IP_INV = [4, 1, 3, 5, 7, 2, 8, 6];
+const EP = [4, 1, 2, 3, 2, 3, 4, 1];
+const P4 = [2, 4, 3, 1];
+
+const S0 = [
+    [1, 0, 3, 2],
+    [3, 2, 1, 0],
+    [0, 2, 1, 3],
+    [3, 1, 3, 1]
+];
+const S1 = [
+    [1, 1, 2, 3],
+    [2, 0, 1, 3],
+    [3, 0, 1, 0],
+    [2, 1, 0, 3]
+];
+
+function sbox(bits, sMatrix) {
+    const row = parseInt(bits[0] + bits[3], 2);
+    const col = parseInt(bits[1] + bits[2], 2);
+    const val = sMatrix[row][col].toString(2);
+    return val.length === 1 ? '0' + val : val;
+}
+
+// Раундова функція F_K
+function fK(bits, key) {
+    const L = bits.slice(0, 4);
+    const R = bits.slice(4, 8);
+    const epR = permute(R, EP);
+    const xorRes = xor(epR, key);
+    const s0Res = sbox(xorRes.slice(0, 4), S0);
+    const s1Res = sbox(xorRes.slice(4, 8), S1);
+    const p4Res = permute(s0Res + s1Res, P4);
+    return xor(L, p4Res) + R;
+}
+
+function generateSdesKeys(key) {
+    const p10Res = permute(key, P10);
+    const left = p10Res.slice(0, 5);
+    const right = p10Res.slice(5, 10);
+    
+    const ls1Left = ls(left, 1);
+    const ls1Right = ls(right, 1);
+    const k1 = permute(ls1Left + ls1Right, P8);
+    
+    const ls2Left = ls(ls1Left, 2);
+    const ls2Right = ls(ls1Right, 2);
+    const k2 = permute(ls2Left + ls2Right, P8);
+    
+    return { k1, k2 };
+}
+
+function decryptSDES() {
+    const key = document.getElementById('sdesKey').value;
+    const cipher = document.getElementById('sdesCipher').value;
+    
+    if (key.length !== 10 || cipher.length !== 8) {
+        alert("Помилка: Ключ має бути 10 біт, а шифротекст 8 біт!");
+        return;
+    }
+
+    // 1. Генерація ключів
+    const keys = generateSdesKeys(key);
+    
+    let log = `> ІНІЦІАЛІЗАЦІЯ S-DES (Алгоритм Розшифрування)\n`;
+    log += `> Вхідний ключ: ${key}\n`;
+    log += `> Згенеровано підключ K1: ${keys.k1}\n`;
+    log += `> Згенеровано підключ K2: ${keys.k2}\n\n`;
+
+    // 2. Дешифрування (Для дешифрування ключі йдуть у зворотному порядку: K2, потім K1)
+    const ipRes = permute(cipher, IP);
+    log += `> ЕТАП 1. Початкова перестановка (IP): ${ipRes}\n`;
+
+    const fk1Res = fK(ipRes, keys.k2);
+    log += `> ЕТАП 2. Раундова функція (F_K з K2): ${fk1Res}\n`;
+
+    const swRes = fk1Res.slice(4, 8) + fk1Res.slice(0, 4);
+    log += `> ЕТАП 3. Перемикач підблоків (SW):    ${swRes}\n`;
+
+    const fk2Res = fK(swRes, keys.k1);
+    log += `> ЕТАП 4. Раундова функція (F_K з K1): ${fk2Res}\n`;
+
+    const ipInvRes = permute(fk2Res, IP_INV);
+    log += `> ЕТАП 5. Кінцева перестановка (IP^-1): ${ipInvRes}\n\n`;
+
+    // 3. Переведення в десяткове число
+    const decValue = parseInt(ipInvRes, 2);
+    log += `>> ФІНАЛЬНИЙ РЕЗУЛЬТАТ (Двійковий код): ${ipInvRes}\n`;
+    log += `>> ФІНАЛЬНИЙ РЕЗУЛЬТАТ (Десяткове число): ${decValue}\n`;
+
+    typeEffect('sdesOutput', log, 5); // Використовуємо твою функцію друку
+}

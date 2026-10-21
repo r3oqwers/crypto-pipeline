@@ -19,6 +19,7 @@
                 <button class="tab-btn active" onclick="switchTab('module1')">[ MOD_01: ENCRYPT ]</button>
                 <button class="tab-btn" onclick="switchTab('module3')">[ MOD_02: METRICS ]</button>
                 <button class="tab-btn" onclick="switchTab('module4')">[ MOD_03: ANALYSIS ]</button>
+                <button class="tab-btn" onclick="switchTab('moduleSdes')">[ MOD_04: S-DES ]</button>
             </div>
         </header>
 
@@ -111,6 +112,22 @@
                     <div class="output-box" id="bruteOutput" style="max-height: 250px; overflow-y: auto;">
                         AWAITING_ATTACK_COMMAND...
                     </div>
+                </div>
+            </section>
+            <!-- Модуль S-DES (Лаба 3) -->
+            <section id="moduleSdes" class="tab-content">
+                <div class="panel">
+                    <h2>:: S-DES_DECRYPTOR</h2>
+                    <p class="desc"># Алгоритм блочного шифрування. Дешифрування 8-бітного блоку 10-бітним ключем.</p>
+
+                <div class="controls" style="flex-direction: column; align-items: flex-start;">
+                <label>KEY (10-бітний ключ): <input type="text" id="sdesKey" value="0011011101" maxlength="10"></label>
+                <label>CIPHER (8-бітний блок): <input type="text" id="sdesCipher" value="01111101" maxlength="8"></label>
+                <button class="action-btn" onclick="decryptSDES()" style="margin-top: 10px;">EXECUTE // DECRYPT</button>
+                   </div>
+
+                    <h2 style="font-size: 12px; color: #777; border: none; margin-top: 20px;">>> EXECUTION_LOG (Проміжні результати):</h2>
+                    <pre class="output-box" id="sdesOutput" style="white-space: pre-wrap; font-family: monospace;"></pre>
                 </div>
             </section>
         </main>
