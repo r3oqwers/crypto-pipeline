@@ -25,7 +25,7 @@ body {
 
 .app-container {
     width: 100%;
-    max-width: 900px;
+    max-width: 975px;
     margin: 40px auto;
     background: #1e1e1e; /* Колір графіту */
     border: 1px solid #333333;
@@ -61,6 +61,7 @@ h1 {
     color: #888888;
     transition: all 0.2s;
     border-radius: 3px 3px 0 0;
+    white-space: nowrap;
 }
 
 .tab-btn.active {

@@ -20,6 +20,7 @@
                 <button class="tab-btn" onclick="switchTab('module3')">[ MOD_02: METRICS ]</button>
                 <button class="tab-btn" onclick="switchTab('module4')">[ MOD_03: ANALYSIS ]</button>
                 <button class="tab-btn" onclick="switchTab('moduleSdes')">[ MOD_04: S-DES ]</button>
+                <button class="tab-btn" onclick="switchTab('moduleDH')">[ MOD_05: DIFFIE-HELLMAN ]</button>
             </div>
         </header>
 
@@ -130,6 +131,72 @@
                     <pre class="output-box" id="sdesOutput" style="white-space: pre-wrap; font-family: monospace;"></pre>
                 </div>
             </section>
+            <!-- Модуль Діффі-Хеллмана та MITM (Лаба 4) -->
+<section id="moduleDH" class="tab-content">
+    <div class="panel">
+        <h2>:: DIFFIE_HELLMAN & MITM_VISUALIZER</h2>
+        <p class="desc"># Інтерактивна демонстрація обміну ключами та атаки "Людина посередині".</p>
+        
+        <div class="controls" style="flex-direction: column; align-items: flex-start; margin-bottom: 20px;">
+            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                <label>Prime (p): <input type="number" id="dhP" value="331" style="width: 80px;"></label>
+                <label>Generator (g): <input type="number" id="dhG" value="204" style="width: 80px;"></label>
+            </div>
+            <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+                <label>Alice Secret (a): <input type="number" id="dhA" value="46" style="width: 80px;"></label>
+                <label>Bob Secret (b): <input type="number" id="dhB" value="56" style="width: 80px;"></label>
+                <label style="color: #ff5555;">Attacker Secret (c): <input type="number" id="dhC" value="100" style="width: 80px;"></label>
+            </div>
+            
+            <div style="display: flex; gap: 10px;">
+                <button class="action-btn" onclick="simulateDH()">EXECUTE // SECURE_CHANNEL</button>
+                <button class="action-btn" style="border-color: #ff5555; color: #ff5555;" onclick="simulateMITM()">EXECUTE // MITM_ATTACK</button>
+            </div>
+        </div>
+
+        <!-- ВІЗУАЛІЗАТОР -->
+        <style>
+            .dh-viz { display: flex; justify-content: space-between; background: #0a0a0a; border: 1px solid #333; padding: 15px; margin-bottom: 20px; font-family: monospace; }
+            .dh-node { width: 30%; border: 1px solid #555; padding: 10px; text-align: center; }
+            .node-alice { border-color: #00ffcc; color: #00ffcc; }
+            .node-bob { border-color: #00aaff; color: #00aaff; }
+            .node-attacker { border-color: #ff3333; color: #ff3333; display: none; background: #1a0000; }
+            .node-network { width: 30%; display: flex; align-items: center; justify-content: center; color: #555; font-weight: bold; text-align: center; }
+            .viz-box { border: 1px dashed #444; background: #000; margin-top: 8px; padding: 5px; font-size: 11px; color: #aaa; }
+            .viz-highlight { color: #fff; font-weight: bold; font-size: 14px; }
+        </style>
+
+        <div class="dh-viz">
+            <div class="dh-node node-alice">
+                <h3 style="margin:0 0 10px 0;">[ ALICE ]</h3>
+                <div class="viz-box">Secret (a): <span id="visAliceSec" class="viz-highlight">-</span></div>
+                <div class="viz-box">Public (A): <span id="visAlicePub" class="viz-highlight">-</span></div>
+                <div class="viz-box" style="border: 1px solid #00ffcc; color:#00ffcc;">Shared (K): <span id="visAliceK" class="viz-highlight">-</span></div>
+            </div>
+
+            <div id="visNetwork" class="node-network">
+                <span id="networkFlow"><====== SECURE ======></span>
+            </div>
+
+            <div id="visAttacker" class="dh-node node-attacker">
+                <h3 style="margin:0 0 10px 0;">[ ATTACKER ]</h3>
+                <div class="viz-box">Secret (c): <span id="visAttackerSec" class="viz-highlight">-</span></div>
+                <div class="viz-box">Fake (C): <span id="visAttackerPub" class="viz-highlight">-</span></div>
+                <div class="viz-box" style="border: 1px solid #ff3333; color:#ff3333;">K1: <span id="visAttK1" class="viz-highlight">-</span> | K2: <span id="visAttK2" class="viz-highlight">-</span></div>
+            </div>
+
+            <div class="dh-node node-bob">
+                <h3 style="margin:0 0 10px 0;">[ BOB ]</h3>
+                <div class="viz-box">Secret (b): <span id="visBobSec" class="viz-highlight">-</span></div>
+                <div class="viz-box">Public (B): <span id="visBobPub" class="viz-highlight">-</span></div>
+                <div class="viz-box" style="border: 1px solid #00aaff; color:#00aaff;">Shared (K): <span id="visBobK" class="viz-highlight">-</span></div>
+            </div>
+        </div>
+        
+        <h2 style="font-size: 12px; color: #777; border: none;">>> TERMINAL_LOG:</h2>
+        <pre class="output-box" id="dhOutput" style="white-space: pre-wrap; font-family: monospace;"></pre>
+    </div>
+</section>
         </main>
     </div>
     <script src="app.js"></script>

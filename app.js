@@ -423,3 +423,94 @@ function decryptSDES() {
 
     typeEffect('sdesOutput', log, 5); // Використовуємо твою функцію друку
 }
+// ==================================================
+// --- MOD_05: DIFFIE-HELLMAN & MITM (Лаба 4) ---
+// ==================================================
+
+function modPow(base, exponent, modulus) {
+    let b = BigInt(base); let e = BigInt(exponent); let m = BigInt(modulus);
+    let result = 1n; b = b % m;
+    while (e > 0n) { if (e % 2n === 1n) result = (result * b) % m; b = (b * b) % m; e /= 2n; }
+    return result.toString();
+}
+
+function simulateDH() {
+    const p = document.getElementById('dhP').value;
+    const g = document.getElementById('dhG').value;
+    const a = document.getElementById('dhA').value;
+    const b = document.getElementById('dhB').value;
+
+    // Зміна інтерфейсу
+    document.getElementById('visAttacker').style.display = 'none';
+    document.getElementById('visNetwork').style.display = 'flex';
+    document.getElementById('networkFlow').innerText = "<====== SECURE ======>";
+    document.getElementById('networkFlow').style.color = "#00ffcc";
+
+    // Обчислення
+    const pubA = modPow(g, a, p);
+    const pubB = modPow(g, b, p);
+    const secretAlice = modPow(pubB, a, p);
+    const secretBob = modPow(pubA, b, p);
+
+    // Оновлення візуалізатора
+    document.getElementById('visAliceSec').innerText = a;
+    document.getElementById('visAlicePub').innerText = pubA;
+    document.getElementById('visAliceK').innerText = secretAlice;
+
+    document.getElementById('visBobSec').innerText = b;
+    document.getElementById('visBobPub').innerText = pubB;
+    document.getElementById('visBobK').innerText = secretBob;
+
+    let log = `> [SYSTEM]: Встановлено захищене з'єднання.\n`;
+    log += `> Аліса (A=${pubA}) обмінюється ключами з Бобом (B=${pubB}).\n`;
+    log += `>> РЕЗУЛЬТАТ: Спільний секретний ключ K = ${secretAlice} збігається. Канал безпечний.\n`;
+    typeEffect('dhOutput', log, 10);
+}
+
+function simulateMITM() {
+    const p = document.getElementById('dhP').value;
+    const g = document.getElementById('dhG').value;
+    const a = document.getElementById('dhA').value;
+    const b = document.getElementById('dhB').value;
+    const c = document.getElementById('dhC').value;
+
+    // Зміна інтерфейсу (Хакер втручається)
+    document.getElementById('visNetwork').style.display = 'none';
+    document.getElementById('visAttacker').style.display = 'block';
+
+    // Обчислення
+    const pubA = modPow(g, a, p);
+    const pubB = modPow(g, b, p);
+    const pubC = modPow(g, c, p); // Fake public key
+
+    // Обмануті секрети Аліси та Боба (вони думають, що це ключ співрозмовника, а це ключ C)
+    const secretAlice = modPow(pubC, a, p); 
+    const secretBob = modPow(pubC, b, p);   
+
+    // Реальні ключі хакера (з Алісою та Бобом)
+    const hackerK1 = modPow(pubA, c, p);
+    const hackerK2 = modPow(pubB, c, p);
+
+    // Оновлення візуалізатора
+    document.getElementById('visAliceSec').innerText = a;
+    document.getElementById('visAlicePub').innerText = pubA;
+    document.getElementById('visAliceK').innerText = secretAlice;
+    document.getElementById('visAliceK').style.color = "#ff3333"; // Підсвічуємо червоним, бо ключ скомпрометовано
+
+    document.getElementById('visBobSec').innerText = b;
+    document.getElementById('visBobPub').innerText = pubB;
+    document.getElementById('visBobK').innerText = secretBob;
+    document.getElementById('visBobK').style.color = "#ff3333";
+
+    document.getElementById('visAttackerSec').innerText = c;
+    document.getElementById('visAttackerPub').innerText = pubC;
+    document.getElementById('visAttK1').innerText = hackerK1;
+    document.getElementById('visAttK2').innerText = hackerK2;
+
+    let log = `> [WARNING]: ВТРУЧАННЯ В КАНАЛ ЗВ'ЯЗКУ!\n`;
+    log += `> Хакер перехопив A=${pubA} та B=${pubB}.\n`;
+    log += `> Хакер відправив свій фейковий ключ C=${pubC} обом сторонам.\n`;
+    log += `>> РЕЗУЛЬТАТ: Аліса має ключ ${secretAlice}, Боб має ключ ${secretBob}.\n`;
+    log += `>> Хакер розшифровує дані Аліси ключем ${hackerK1} і дані Боба ключем ${hackerK2}. ПРОТОКОЛ ЗЛАМАНО!\n`;
+    typeEffect('dhOutput', log, 10);
+}
